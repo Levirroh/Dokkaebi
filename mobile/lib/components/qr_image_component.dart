@@ -7,6 +7,7 @@ import 'package:gal/gal.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile/AppConfig/app_colors.dart';
 import 'package:mobile/components/icon_component.dart';
+import 'package:mobile/components/image_viewer_component.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import 'package:share_plus/share_plus.dart';
@@ -26,6 +27,15 @@ class _QrImageComponent extends State<QrImageComponent> {
 
   void _copyData() {
     Clipboard.setData(ClipboardData(text: textController.text));
+  }
+
+  Future<ImageProvider> _getQrCodeImage() async {
+    RenderRepaintBoundary boundary = _qrKey.currentContext!.findRenderObject() as RenderRepaintBoundary;
+
+    ui.Image image = await boundary.toImage(pixelRatio: 3.0);
+    ByteData? byteData = await image.toByteData(format: ui.ImageByteFormat.png);
+    
+    return MemoryImage(byteData!.buffer.asUint8List());
   }
 
   Future<void> _downloadQrCode() async {
@@ -87,13 +97,27 @@ class _QrImageComponent extends State<QrImageComponent> {
           child: ValueListenableBuilder(
             valueListenable: textController,
             builder: ((context, value, child) {
-              return RepaintBoundary(
-                key: _qrKey,
-                child: QrImageView(
-                  data: value.text,
-                  version: QrVersions.auto,
-                  size: 180.0,
+              return InkWell(
+                child: RepaintBoundary(
+                  key: _qrKey,
+                  child: QrImageView(
+                    data: value.text,
+                    version: QrVersions.auto,
+                    size: 180.0,
+                  ),
                 ),
+                onTap: () async {
+                  final image = await _getQrCodeImage();
+                  if (!context.mounted) return;
+
+                  await Navigator.push(
+                    context,
+                    MaterialPageRoute<void>(
+                      builder: (context) =>
+                          ImageViewerComponent(image: image),
+                    ),
+                  );
+                },
               );
             }),
           ),
@@ -114,7 +138,11 @@ class _QrImageComponent extends State<QrImageComponent> {
               text: "Save",
               onTap: _downloadQrCode,
             ),
-            IconComponent(icon: Icons.share, text: "Share", onTap: _shareQrCode),
+            IconComponent(
+              icon: Icons.share,
+              text: "Share",
+              onTap: _shareQrCode,
+            ),
           ],
         ),
       ],
