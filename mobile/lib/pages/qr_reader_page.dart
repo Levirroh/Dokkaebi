@@ -50,18 +50,48 @@ class _QrReaderPage()
         backgroundColor: AppColors.background,
         body: TabBarView(
           children: [
-            Center(child: Text('Conteúdo da Aba 1')),
             Center(
               child: Column(
                 children: [
-                  SizedBox(height: 16),
-                  QrImageComponent(textController: inputController),
-                  TextField(controller: inputController),
+                  Text('Conteúdo da Aba 1'),
                   IconButton(
                     onPressed: () {
                       pasteText(inputController);
                     },
                     icon: Icon(Icons.content_paste_go),
+                  ),
+                ],
+              ),
+            ),
+            Center(
+              child: Column(
+                children: [
+                  SizedBox(height: 16),
+                  QrImageComponent(textController: inputController),
+                  SizedBox(height: 12),
+                  SizedBox(
+                    width: 220,
+                    child: TextField(
+                      cursorColor: AppColors.secundary,
+                      controller: inputController,
+                      style: TextStyle(
+                        color: AppColors.text,
+                        fontWeight: FontWeight(600),
+                      ),
+                      decoration: InputDecoration(
+                        filled: true,
+                        fillColor: AppColors.secundaryDark,
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(6),
+                          borderSide: BorderSide.none, // Remove a linha/borda mantendo o arredondado
+                        ),
+                        prefixText: "https://",
+                        prefixStyle: TextStyle(
+                          color: AppColors.textDisabled,
+                          fontWeight: FontWeight(600),
+                        ),
+                      ),
+                    ),
                   ),
                 ],
               ),
