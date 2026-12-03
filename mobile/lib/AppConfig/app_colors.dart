@@ -2,7 +2,7 @@ import 'dart:ui';
 
 abstract final class AppColors {
   //Background
-  static const Color primary = Color.fromARGB(217, 0, 217, 255);
+  static const Color primary = Color.fromARGB(217, 74, 255, 255);
   static const Color primaryWhite = Color.fromARGB(217, 223, 223, 223);
   static const Color secundary = Color.fromARGB(217, 43, 88, 116);
   static const Color secundaryDark = Color.fromARGB(217, 28, 38, 58);
