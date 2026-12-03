@@ -15,8 +15,8 @@ class _QrReaderPage() extends State<QrReaderPage> {
   final inputController = TextEditingController();
 
   List<TabOption> tabs =[ 
-    TabOption(value: 1, label: "Analyze", selected: true),
-    TabOption(value: 2, label: "Create", selected: false)
+    TabOption(value: 1, label: "Analyze", selected: false),
+    TabOption(value: 2, label: "Create", selected: true)
   ];
 
   Future<void> pasteText(TextEditingController textcontroller) async {
