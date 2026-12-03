@@ -9,19 +9,30 @@ class QrReaderPage extends StatefulWidget {
 }
 
 class _QrReaderPage() extends State<QrReaderPage> {
-  String qrData = "google.com"; 
+  final inputController = TextEditingController();
 
+  @override
+  void dispose() {
+    inputController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       body: Column(
         children: [
-          QrImageView(
-            data: qrData,
-            version: QrVersions.auto,
-            size: 200.0,
+          ValueListenableBuilder(
+            valueListenable: inputController,
+            builder: ((context, value, child) {
+              return QrImageView(
+                data: value.text,
+                version: QrVersions.auto,
+                size: 200.0,
+              );
+            }),
           ),
+          TextField(controller: inputController),
         ],
       ),
     );
