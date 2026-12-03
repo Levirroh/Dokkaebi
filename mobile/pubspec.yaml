@@ -9,9 +9,12 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  gal: ^3.0.1
   material_ui: ^1.1.0
   mobile_scanner: ^7.5.0
+  path_provider: ^2.1.6
   qr_flutter: ^4.1.0
+  share_plus: ^13.3.1
 
 dev_dependencies:
   flutter_test:

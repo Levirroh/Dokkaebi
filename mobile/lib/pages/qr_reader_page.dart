@@ -50,10 +50,11 @@ class _QrReaderPage()
         backgroundColor: AppColors.background,
         body: TabBarView(
           children: [
-            const Center(child: Text('Conteúdo da Aba 1')),
+            Center(child: Text('Conteúdo da Aba 1')),
             Center(
               child: Column(
                 children: [
+                  SizedBox(height: 16),
                   QrImageComponent(textController: inputController),
                   TextField(controller: inputController),
                   IconButton(
