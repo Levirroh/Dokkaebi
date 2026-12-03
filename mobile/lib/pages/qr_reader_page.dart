@@ -2,7 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile/AppConfig/app_colors.dart';
 import 'package:mobile/components/page_tab_component.dart';
-import 'package:qr_flutter/qr_flutter.dart';
+import 'package:mobile/components/qr_image_component.dart';
 
 class QrReaderPage extends StatefulWidget {
   const QrReaderPage({super.key});
@@ -54,16 +54,7 @@ class _QrReaderPage()
             Center(
               child: Column(
                 children: [
-                  ValueListenableBuilder(
-                    valueListenable: inputController,
-                    builder: ((context, value, child) {
-                      return QrImageView(
-                        data: value.text,
-                        version: QrVersions.auto,
-                        size: 200.0,
-                      );
-                    }),
-                  ),
+                  QrImageComponent(textController: inputController),
                   TextField(controller: inputController),
                   IconButton(
                     onPressed: () {
