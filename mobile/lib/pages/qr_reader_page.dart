@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
@@ -10,6 +11,13 @@ class QrReaderPage extends StatefulWidget {
 
 class _QrReaderPage() extends State<QrReaderPage> {
   final inputController = TextEditingController();
+
+  Future<void> pasteText(TextEditingController textcontroller) async {
+    final ClipboardData? data = await Clipboard.getData(Clipboard.kTextPlain);
+    if (data != null && data.text != null) {
+      textcontroller.text = data.text ?? "";
+    }
+  }
 
   @override
   void dispose() {
@@ -33,6 +41,12 @@ class _QrReaderPage() extends State<QrReaderPage> {
             }),
           ),
           TextField(controller: inputController),
+          IconButton(
+            onPressed: () {
+              pasteText(inputController);
+            },
+            icon: const Icon(Icons.content_paste_go),
+          ),
         ],
       ),
     );
