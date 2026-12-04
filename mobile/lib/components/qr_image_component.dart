@@ -45,12 +45,39 @@ class _QrImageComponent extends State<QrImageComponent> {
           _qrKey.currentContext!.findRenderObject() as RenderRepaintBoundary;
 
       ui.Image image = await boundary.toImage(pixelRatio: 3.0);
-      ByteData? byteData = await image.toByteData(
+
+      // Cria um canvas com fundo branco
+      final recorder = ui.PictureRecorder();
+      final canvas = ui.Canvas(recorder);
+
+      canvas.drawColor(Colors.white, ui.BlendMode.src);
+
+      // Desenha o QR Code sobre o fundo branco
+      canvas.drawImage(image, ui.Offset.zero, ui.Paint());
+
+      // Converte o canvas em uma nova imagem
+      final finalImage = await recorder.endRecording().toImage(
+        image.width,
+        image.height,
+      );
+
+      ByteData? byteData = await finalImage.toByteData(
         format: ui.ImageByteFormat.png,
       );
-      Uint8List pngBytes = byteData!.buffer.asUint8List();
 
-      String imageName = textController.text == "" ? "sem_nome" : textController.text;
+      image.dispose();
+      finalImage.dispose();
+
+      if (byteData == null) return;
+
+      Uint8List pngBytes = byteData.buffer.asUint8List(
+        byteData.offsetInBytes,
+        byteData.lengthInBytes,
+      );
+
+      String imageName = textController.text.isEmpty
+          ? "sem_nome"
+          : textController.text;
 
       await Gal.putImageBytes(pngBytes, name: imageName);
 
