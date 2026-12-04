@@ -30,11 +30,12 @@ class _QrImageComponent extends State<QrImageComponent> {
   }
 
   Future<ImageProvider> _getQrCodeImage() async {
-    RenderRepaintBoundary boundary = _qrKey.currentContext!.findRenderObject() as RenderRepaintBoundary;
+    RenderRepaintBoundary boundary =
+        _qrKey.currentContext!.findRenderObject() as RenderRepaintBoundary;
 
     ui.Image image = await boundary.toImage(pixelRatio: 3.0);
     ByteData? byteData = await image.toByteData(format: ui.ImageByteFormat.png);
-    
+
     return MemoryImage(byteData!.buffer.asUint8List());
   }
 
@@ -49,7 +50,7 @@ class _QrImageComponent extends State<QrImageComponent> {
       );
       Uint8List pngBytes = byteData!.buffer.asUint8List();
 
-      String imageName = textController.text;
+      String imageName = textController.text == "" ? "sem_nome" : textController.text;
 
       await Gal.putImageBytes(pngBytes, name: imageName);
 
@@ -113,8 +114,7 @@ class _QrImageComponent extends State<QrImageComponent> {
                   await Navigator.push(
                     context,
                     MaterialPageRoute<void>(
-                      builder: (context) =>
-                          ImageViewerComponent(image: image),
+                      builder: (context) => ImageViewerComponent(image: image),
                     ),
                   );
                 },

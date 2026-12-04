@@ -18,15 +18,14 @@ class ImageViewerComponent extends StatelessWidget {
         ),
         backgroundColor: AppColors.background,
       ),
-      body: Column(
-        children: [
-          Image(
-            image: image,
-            height: 440,
-            width: 440,
-            color: AppColors.primaryWhite,
-          ),
-        ],
+      body: Center(
+        heightFactor: 1.2,
+        child: Image(
+          image: image,
+          height: 440,
+          width: 440,
+          color: AppColors.primaryWhite,
+        ),
       ),
     );
   }
