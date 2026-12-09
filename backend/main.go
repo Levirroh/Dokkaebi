@@ -2,11 +2,13 @@ package main
 
 import (
 	"fmt"
+	"io"
 	"net"
 	"net/http"
 	"net/url"
 	"os"
 	"strings"
+	"time"
 )
 
 var websiteUrl = "https://www.pinguinapp.com.br/"
@@ -21,9 +23,9 @@ type WebsiteInfo struct {
 	ContentType   string
 	ContentLength int64
 	Header        HeaderInfo
-	Cookies       []string
+	Cookies       []*http.Cookie
 	Redirects     []string
-	ResponseTime  string
+	ResponseTime  time.Duration
 	IPv4s         []net.IP
 	IPv6s         []net.IP
 	PTR           []string
@@ -36,6 +38,7 @@ type WebsiteInfo struct {
 
 type HeaderInfo struct {
 	Server string
+	Values http.Header
 }
 
 type TLSInfo struct {
@@ -72,8 +75,24 @@ func parseUrl(string) (website string) {
 }
 
 func getWebsiteInfo() {
-	resp, err := http.Get(websiteUrl)
 
+	var redirects []string
+
+	client := &http.Client{
+		CheckRedirect: func(req *http.Request, via []*http.Request) error {
+			redirects = append(redirects, req.URL.String())
+
+			if len(via) >= 100 {
+				return http.ErrUseLastResponse
+			}
+			return nil
+		},
+	}
+
+	time.Now()
+	resp, err := client.Get(websiteUrl)
+
+	start := time.Now()
 	if err != nil {
 		fmt.Println("Erro: ", err)
 		return
@@ -82,13 +101,29 @@ func getWebsiteInfo() {
 	// defer: adia a ação para ocorrer quando a função atual terminar (neste caso a main)
 	defer resp.Body.Close()
 
+	_, err = io.Copy(io.Discard, resp.Body)
+
+	if err != nil {
+		fmt.Println("Erro: ", err)
+		return
+	}
+
+	elapsed := time.Since(start)
+
 	websiteInfo.URL = websiteUrl
 	websiteInfo.Status = resp.Status
 	websiteInfo.StatusCode = resp.StatusCode
 	websiteInfo.Protocol = resp.Proto
 	websiteInfo.ContentType = resp.Header.Get("Content-Type")
 	websiteInfo.ContentLength = resp.ContentLength
+	websiteInfo.ResponseTime = elapsed
+	websiteInfo.Redirects = redirects
+	websiteInfo.Cookies = resp.Cookies()
+
+	// HEADER
+
 	websiteInfo.Header.Server = resp.Header.Get("Server")
+	websiteInfo.Header.Values = resp.Header
 }
 
 func getDnsInfo(website string) {
@@ -137,6 +172,24 @@ func getNetworkInfo(website string) {
 	for _, ns := range nsRecords {
 		websiteInfo.NSRecords = append(websiteInfo.NSRecords, ns)
 	}
+
+	txtRecords, err := net.LookupTXT(website)
+	if err != nil {
+		fmt.Println("Erro: ", err)
+	}
+
+	for _, txt := range txtRecords {
+		websiteInfo.TXTRecords = append(websiteInfo.TXTRecords, txt)
+	}
+
+	var cname, errCname = net.LookupCNAME(website)
+
+	if errCname != nil {
+		fmt.Println("Erro: ", errCname)
+	}
+
+	websiteInfo.CNAME = cname
+
 }
 
 func printWebsiteInfo() {
@@ -145,9 +198,9 @@ func printWebsiteInfo() {
 	fmt.Printf("Status CODE: %v", websiteInfo.StatusCode)
 	fmt.Printf("Protocol: %s \n", websiteInfo.Protocol)
 	fmt.Printf("Content-Type: %s \n", websiteInfo.ContentType)
-	fmt.Printf("Content-Length: %v", websiteInfo.ContentLength)
+	fmt.Printf("Content-Length: %v \n", websiteInfo.ContentLength)
 	fmt.Printf("------- \n")
-	fmt.Printf("Header Info:")
+	fmt.Printf("Header Info: \n")
 	fmt.Printf("Server: %s \n", websiteInfo.Header.Server)
 	fmt.Printf("------- \n")
 
