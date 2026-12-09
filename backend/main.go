@@ -42,8 +42,8 @@ type HeaderInfo struct {
 }
 
 type TLSInfo struct {
-	Version             string
-	CipherSuite         string
+	Version             uint16
+	CipherSuite         uint16
 	CertificateIssuer   string
 	CertificateValidity string
 }
@@ -124,6 +124,11 @@ func getWebsiteInfo() {
 
 	websiteInfo.Header.Server = resp.Header.Get("Server")
 	websiteInfo.Header.Values = resp.Header
+
+	//TLS
+
+	websiteInfo.TLS.Version = resp.TLS.Version
+	websiteInfo.TLS.CipherSuite = resp.TLS.CipherSuite
 }
 
 func getDnsInfo(website string) {
