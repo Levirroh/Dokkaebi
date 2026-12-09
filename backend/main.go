@@ -275,8 +275,8 @@ func printWebsiteInfo() {
 	fmt.Printf("------- \n")
 
 	fmt.Printf("TLS Info: %s \n", websiteInfo.CNAME)
-	fmt.Printf("Version: %s \n", websiteInfo.TLS.Version)
-	fmt.Printf("Cipher Suite: %s \n", websiteInfo.TLS.CipherSuite)
+	fmt.Printf("Version: %v \n", websiteInfo.TLS.Version)
+	fmt.Printf("Cipher Suite: %v \n", websiteInfo.TLS.CipherSuite)
 	fmt.Printf("Certificate Issuer: %s \n", websiteInfo.TLS.CertificateIssuer)
 	fmt.Printf("Certificate Validity: %s \n", websiteInfo.TLS.CertificateValidity)
 }
